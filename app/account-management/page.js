@@ -134,6 +134,8 @@ export default function AccountManagement() {
 
   // CREATE RECRUITER ACCOUNT
   async function createRecruiter() {
+    setMessage("");
+
     if (!isCEO) {
       setMessage("Only the CEO can create Recruiter accounts.");
       return;
@@ -145,8 +147,28 @@ export default function AccountManagement() {
     const password = newRecruiterPassword;
     const team_leader_id = newRecruiterTeamLeader;
 
-    if (!full_name || !phone || !email || !password || !team_leader_id) {
-      setMessage("Please complete all five fields.");
+    if (!full_name) {
+      setMessage("Please enter the Recruiter's full name.");
+      return;
+    }
+
+    if (!phone) {
+      setMessage("Please enter the Recruiter's phone number.");
+      return;
+    }
+
+    if (!email) {
+      setMessage("Please enter the Recruiter's email address.");
+      return;
+    }
+
+    if (!password) {
+      setMessage("Please enter a password.");
+      return;
+    }
+
+    if (!team_leader_id) {
+      setMessage("Please select the CEO or a Team Leader.");
       return;
     }
 
@@ -160,7 +182,7 @@ export default function AccountManagement() {
     );
 
     if (!leader) {
-      setMessage("Please select a valid Team Leader.");
+      setMessage("Please select a valid Team Leader or CEO account.");
       return;
     }
 
@@ -210,7 +232,7 @@ export default function AccountManagement() {
 
       if (!response.ok) {
         throw new Error(
-          result.error || result.raw || "Recruiter creation failed."
+          result.error || result.raw || `Request failed. HTTP ${response.status}`
         );
       }
 
@@ -541,7 +563,6 @@ export default function AccountManagement() {
   );
 
   // Recruiter creation list: actual Team Leaders + CEO account.
-  // CEO remains CEO; this does not change their actual role.
   const recruiterCreationLeaders = users.filter(
     (u) =>
       u.member_role === "Team Leader" ||
@@ -919,17 +940,16 @@ export default function AccountManagement() {
                   account to assign the Recruiter directly under you.
                 </div>
 
+                {/* UPDATED CREATE ACCOUNT BUTTON */}
                 <button
-                  style={s.goldButton}
-                  disabled={
-                    creatingRecruiter ||
-                    !newRecruiterName.trim() ||
-                    !newRecruiterPhone.trim() ||
-                    !newRecruiterEmail.trim() ||
-                    newRecruiterPassword.length < 8 ||
-                    !newRecruiterTeamLeader
-                  }
+                  style={{
+                    ...s.goldButton,
+                    opacity: creatingRecruiter ? 0.6 : 1,
+                    cursor: creatingRecruiter ? "not-allowed" : "pointer",
+                  }}
+                  disabled={creatingRecruiter}
                   onClick={createRecruiter}
+                  type="button"
                 >
                   {creatingRecruiter
                     ? "CREATING ACCOUNT..."
