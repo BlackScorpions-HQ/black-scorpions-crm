@@ -196,14 +196,19 @@ export default function AccountManagement() {
 
     if (!confirmed) return;
 
-    // TEST: CHECK IF EXECUTION CONTINUES AFTER CONFIRM
     alert("EXECUTION CONTINUED");
 
     setCreatingRecruiter(true);
     setMessage("CREATING RECRUITER ACCOUNT...");
 
     try {
+      // TEST 1: CHECK IF GET TOKEN STARTS
+      alert("BEFORE GET TOKEN");
+
       const token = await getToken();
+
+      // TEST 2: CHECK IF TOKEN WAS RECEIVED
+      alert(token ? "TOKEN RECEIVED" : "TOKEN IS MISSING");
 
       if (!token) {
         throw new Error("No active session. Please login again.");
