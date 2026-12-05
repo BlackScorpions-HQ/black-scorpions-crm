@@ -196,6 +196,9 @@ export default function AccountManagement() {
 
     if (!confirmed) return;
 
+    // TEST: CHECK IF EXECUTION CONTINUES AFTER CONFIRM
+    alert("EXECUTION CONTINUED");
+
     setCreatingRecruiter(true);
     setMessage("CREATING RECRUITER ACCOUNT...");
 
@@ -939,7 +942,6 @@ export default function AccountManagement() {
                   account to assign the Recruiter directly under you.
                 </div>
 
-                {/* UPDATED CREATE ACCOUNT BUTTON WITH CLICK TEST */}
                 <button
                   type="button"
                   style={{
