@@ -557,12 +557,10 @@ export default function AccountManagement() {
     (u) => u.member_role === "Assistant"
   );
 
-  // Actual Team Leaders: used for organization structure and performance.
   const leaders = users.filter(
     (u) => u.member_role === "Team Leader"
   );
 
-  // Recruiter creation list: actual Team Leaders + CEO account.
   const recruiterCreationLeaders = users.filter(
     (u) =>
       u.member_role === "Team Leader" ||
@@ -692,6 +690,7 @@ export default function AccountManagement() {
       <div style={s.container}>
         <button
           style={s.back}
+          type="button"
           onClick={() => router.push("/")}
         >
           ← DASHBOARD
@@ -740,7 +739,6 @@ export default function AccountManagement() {
               ))}
             </div>
 
-            {/* ROLE MANAGEMENT */}
             {canManageRoles && (
               <section style={s.section}>
                 <SectionTitle
@@ -835,6 +833,7 @@ export default function AccountManagement() {
                 </div>
 
                 <button
+                  type="button"
                   style={s.goldButton}
                   disabled={
                     saving ||
@@ -940,16 +939,19 @@ export default function AccountManagement() {
                   account to assign the Recruiter directly under you.
                 </div>
 
-                {/* UPDATED CREATE ACCOUNT BUTTON */}
+                {/* UPDATED CREATE ACCOUNT BUTTON WITH CLICK TEST */}
                 <button
+                  type="button"
                   style={{
                     ...s.goldButton,
                     opacity: creatingRecruiter ? 0.6 : 1,
                     cursor: creatingRecruiter ? "not-allowed" : "pointer",
                   }}
                   disabled={creatingRecruiter}
-                  onClick={createRecruiter}
-                  type="button"
+                  onClick={() => {
+                    alert("BUTTON IS WORKING");
+                    createRecruiter();
+                  }}
                 >
                   {creatingRecruiter
                     ? "CREATING ACCOUNT..."
@@ -1008,6 +1010,7 @@ export default function AccountManagement() {
               </select>
 
               <button
+                type="button"
                 style={s.goldButton}
                 disabled={saving || !selectedUser}
                 onClick={moveRecruiter}
@@ -1017,6 +1020,7 @@ export default function AccountManagement() {
 
               {isCEO && (
                 <button
+                  type="button"
                   style={s.deleteButton}
                   disabled={saving || !selectedUser}
                   onClick={deleteUser}
@@ -1100,6 +1104,7 @@ export default function AccountManagement() {
               </select>
 
               <button
+                type="button"
                 style={s.goldButton}
                 disabled={saving || !selectedTeamLeader}
                 onClick={moveTeamLeader}
