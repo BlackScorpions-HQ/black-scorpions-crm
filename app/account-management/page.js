@@ -202,17 +202,18 @@ export default function AccountManagement() {
     setMessage("CREATING RECRUITER ACCOUNT...");
 
     try {
-      // TEST 1: CHECK IF GET TOKEN STARTS
       alert("BEFORE GET TOKEN");
 
       const token = await getToken();
 
-      // TEST 2: CHECK IF TOKEN WAS RECEIVED
       alert(token ? "TOKEN RECEIVED" : "TOKEN IS MISSING");
 
       if (!token) {
         throw new Error("No active session. Please login again.");
       }
+
+      // TEST: CHECK API REQUEST
+      alert("BEFORE API REQUEST");
 
       const response = await fetch("/api/admin/create-recruiter", {
         method: "POST",
@@ -229,7 +230,14 @@ export default function AccountManagement() {
         }),
       });
 
+      // TEST: CHECK API RESPONSE STATUS
+      alert("API RESPONSE RECEIVED: " + response.status);
+
       const rawResponse = await response.text();
+
+      // TEST: SHOW EXACT API RESPONSE
+      alert("API BODY: " + rawResponse);
+
       let result = {};
 
       try {
