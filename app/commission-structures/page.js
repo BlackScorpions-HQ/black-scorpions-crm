@@ -10,12 +10,14 @@ export default function CommissionStructures() {
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
   const [newEntry, setNewEntry] = useState({
     offer_name: "",
     recruiter_commission: "",
     team_leader_commission: "",
-    founder_commission: "",
+    unit_manager_commission: "",
   });
+
   const [message, setMessage] = useState("");
 
   const isCEO = role === "CEO";
@@ -24,7 +26,7 @@ export default function CommissionStructures() {
     return (
       (Number(entry.recruiter_commission) || 0) +
       (Number(entry.team_leader_commission) || 0) +
-      (Number(entry.founder_commission) || 0)
+      (Number(entry.unit_manager_commission) || 0)
     );
   }
 
@@ -86,9 +88,12 @@ export default function CommissionStructures() {
       .from("commission_entries")
       .insert({
         offer_name: newEntry.offer_name.trim(),
-        recruiter_commission: Number(newEntry.recruiter_commission) || 0,
-        team_leader_commission: Number(newEntry.team_leader_commission) || 0,
-        founder_commission: Number(newEntry.founder_commission) || 0,
+        recruiter_commission:
+          Number(newEntry.recruiter_commission) || 0,
+        team_leader_commission:
+          Number(newEntry.team_leader_commission) || 0,
+        unit_manager_commission:
+          Number(newEntry.unit_manager_commission) || 0,
       });
 
     if (error) {
@@ -98,8 +103,9 @@ export default function CommissionStructures() {
         offer_name: "",
         recruiter_commission: "",
         team_leader_commission: "",
-        founder_commission: "",
+        unit_manager_commission: "",
       });
+
       setMessage("Offer added successfully!");
       await loadEntries();
     }
@@ -115,9 +121,12 @@ export default function CommissionStructures() {
       .from("commission_entries")
       .update({
         offer_name: entry.offer_name.trim(),
-        recruiter_commission: Number(entry.recruiter_commission) || 0,
-        team_leader_commission: Number(entry.team_leader_commission) || 0,
-        founder_commission: Number(entry.founder_commission) || 0,
+        recruiter_commission:
+          Number(entry.recruiter_commission) || 0,
+        team_leader_commission:
+          Number(entry.team_leader_commission) || 0,
+        unit_manager_commission:
+          Number(entry.unit_manager_commission) || 0,
         updated_at: new Date().toISOString(),
       })
       .eq("id", entry.id);
@@ -178,7 +187,8 @@ export default function CommissionStructures() {
   };
 
   const cardStyle = {
-    background: "linear-gradient(145deg, rgba(25,25,25,0.97), rgba(11,11,11,0.97))",
+    background:
+      "linear-gradient(145deg, rgba(25,25,25,0.97), rgba(11,11,11,0.97))",
     border: "1px solid rgba(212,175,55,0.32)",
     borderRadius: "15px",
     padding: "20px",
@@ -210,7 +220,9 @@ export default function CommissionStructures() {
       <main style={styles.page}>
         <div style={styles.loadingCard}>
           <div style={styles.goldLine}></div>
-          <h2 style={styles.heading}>Loading Commission Structure...</h2>
+          <h2 style={styles.heading}>
+            Loading Commission Structure...
+          </h2>
           <p style={{ color: "#999" }}>BLACK SCORPIONS HQ</p>
         </div>
       </main>
@@ -254,9 +266,12 @@ export default function CommissionStructures() {
           <section style={cardStyle}>
             <div style={styles.sectionHeader}>
               <div>
-                <span style={styles.eyebrow}>OFFER MANAGEMENT</span>
+                <span style={styles.eyebrow}>
+                  OFFER MANAGEMENT
+                </span>
                 <h2 style={styles.heading}>+ Add New Offer</h2>
               </div>
+
               <span style={styles.headerIcon}>✦</span>
             </div>
 
@@ -277,7 +292,9 @@ export default function CommissionStructures() {
               </div>
 
               <div>
-                <label style={labelStyle}>RECRUITER COMMISSION</label>
+                <label style={labelStyle}>
+                  RECRUITER'S COMMISSION
+                </label>
                 <input
                   style={inputStyle}
                   type="number"
@@ -294,7 +311,9 @@ export default function CommissionStructures() {
               </div>
 
               <div>
-                <label style={labelStyle}>TEAM LEADER COMMISSION</label>
+                <label style={labelStyle}>
+                  TEAM LEADER'S COMMISSION
+                </label>
                 <input
                   style={inputStyle}
                   type="number"
@@ -311,17 +330,19 @@ export default function CommissionStructures() {
               </div>
 
               <div>
-                <label style={labelStyle}>FOUNDER COMMISSION</label>
+                <label style={labelStyle}>
+                  UNIT MANAGER'S COMMISSION
+                </label>
                 <input
                   style={inputStyle}
                   type="number"
                   min="0"
                   placeholder="0 EGP"
-                  value={newEntry.founder_commission}
+                  value={newEntry.unit_manager_commission}
                   onChange={(e) =>
                     setNewEntry({
                       ...newEntry,
-                      founder_commission: e.target.value,
+                      unit_manager_commission: e.target.value,
                     })
                   }
                 />
@@ -329,7 +350,10 @@ export default function CommissionStructures() {
             </div>
 
             <div style={{ ...totalStyle, marginTop: "18px" }}>
-              <div style={styles.totalLabel}>TOTAL COMMISSION</div>
+              <div style={styles.totalLabel}>
+                TOTAL COMMISSION
+              </div>
+
               <strong style={styles.totalAmount}>
                 {formatMoney(calculateTotal(newEntry))}
               </strong>
@@ -353,13 +377,17 @@ export default function CommissionStructures() {
         <section>
           <div style={styles.sectionHeader}>
             <div>
-              <span style={styles.eyebrow}>COMMISSION DATABASE</span>
+              <span style={styles.eyebrow}>
+                COMMISSION DATABASE
+              </span>
               <h2 style={styles.heading}>
                 Offers & Commissions
               </h2>
             </div>
 
-            <div style={styles.countBadge}>{entries.length}</div>
+            <div style={styles.countBadge}>
+              {entries.length}
+            </div>
           </div>
 
           {entries.length === 0 ? (
@@ -382,7 +410,7 @@ export default function CommissionStructures() {
                     <label style={labelStyle}>OFFER NAME</label>
                     <input
                       style={inputStyle}
-                      value={entry.offer_name}
+                      value={entry.offer_name || ""}
                       readOnly={!isCEO}
                       onChange={(e) =>
                         updateEntry(
@@ -395,12 +423,14 @@ export default function CommissionStructures() {
                   </div>
 
                   <div>
-                    <label style={labelStyle}>RECRUITER</label>
+                    <label style={labelStyle}>
+                      RECRUITER'S COMMISSION
+                    </label>
                     <input
                       style={inputStyle}
                       type="number"
                       min="0"
-                      value={entry.recruiter_commission}
+                      value={entry.recruiter_commission ?? 0}
                       readOnly={!isCEO}
                       onChange={(e) =>
                         updateEntry(
@@ -413,12 +443,14 @@ export default function CommissionStructures() {
                   </div>
 
                   <div>
-                    <label style={labelStyle}>TEAM LEADER</label>
+                    <label style={labelStyle}>
+                      TEAM LEADER'S COMMISSION
+                    </label>
                     <input
                       style={inputStyle}
                       type="number"
                       min="0"
-                      value={entry.team_leader_commission}
+                      value={entry.team_leader_commission ?? 0}
                       readOnly={!isCEO}
                       onChange={(e) =>
                         updateEntry(
@@ -431,17 +463,19 @@ export default function CommissionStructures() {
                   </div>
 
                   <div>
-                    <label style={labelStyle}>FOUNDER</label>
+                    <label style={labelStyle}>
+                      UNIT MANAGER'S COMMISSION
+                    </label>
                     <input
                       style={inputStyle}
                       type="number"
                       min="0"
-                      value={entry.founder_commission}
+                      value={entry.unit_manager_commission ?? 0}
                       readOnly={!isCEO}
                       onChange={(e) =>
                         updateEntry(
                           entry.id,
-                          "founder_commission",
+                          "unit_manager_commission",
                           e.target.value
                         )
                       }
@@ -450,7 +484,10 @@ export default function CommissionStructures() {
                 </div>
 
                 <div style={{ ...totalStyle, marginTop: "18px" }}>
-                  <div style={styles.totalLabel}>TOTAL COMMISSION</div>
+                  <div style={styles.totalLabel}>
+                    TOTAL COMMISSION
+                  </div>
+
                   <strong style={styles.totalAmount}>
                     {formatMoney(calculateTotal(entry))}
                   </strong>
@@ -496,7 +533,8 @@ const styles = {
     minHeight: "100vh",
     position: "relative",
     overflow: "hidden",
-    background: "radial-gradient(ellipse at 50% 0%, #29200d 0%, #111 38%, #050505 100%)",
+    background:
+      "radial-gradient(ellipse at 50% 0%, #29200d 0%, #111 38%, #050505 100%)",
     color: "#fff",
     padding: "28px 18px",
     fontFamily: "Arial, sans-serif",
