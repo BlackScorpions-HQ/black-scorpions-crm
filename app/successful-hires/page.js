@@ -19,6 +19,7 @@ export default function SuccessfulHires() {
   const [candidates, setCandidates] = useState([]);
   const [recruiters, setRecruiters] = useState([]);
   const [teamLeaders, setTeamLeaders] = useState([]);
+  const [unitManagers, setUnitManagers] = useState([]);
   const [offers, setOffers] = useState([]);
 
   const [message, setMessage] = useState("");
@@ -29,14 +30,18 @@ export default function SuccessfulHires() {
     offer_name: "",
     job_title: "",
     hiring_date: new Date().toISOString().split("T")[0],
+
     recruiter_id: "",
     recruiter_name: "",
     recruiter_commission: "0",
+
     team_leader_id: "",
     team_leader_name: "",
     team_leader_commission: "0",
-    founder_name: "",
-    founder_commission: "0",
+
+    unit_manager_id: "",
+    unit_manager_name: "",
+    unit_manager_commission: "0",
   };
 
   const [form, setForm] = useState(initialForm);
@@ -82,8 +87,16 @@ export default function SuccessfulHires() {
 
       const currentRole = roleData.role;
 
-       if (!["CEO", "Assistant", "Team Leader", "Recruiter"].includes(currentRole)) {
-         setError("You do not have permission to access this page.");
+      if (
+        ![
+          "CEO",
+          "Assistant",
+          "Unit Manager",
+          "Team Leader",
+          "Recruiter",
+        ].includes(currentRole)
+      ) {
+        setError("You do not have permission to access this page.");
         setLoading(false);
         return;
       }
@@ -93,31 +106,38 @@ export default function SuccessfulHires() {
 
       const currentName = currentUserName(currentUser);
 
-      let founderName = currentName;
-
-      if (currentRole !== "CEO") {
-        founderName = "CEO / Founder";
-      }
-
       setForm((previous) => ({
         ...previous,
-        founder_name: previous.founder_name || founderName,
+
         recruiter_id:
           currentRole === "Recruiter"
             ? currentUser.id
             : previous.recruiter_id,
+
         recruiter_name:
           currentRole === "Recruiter"
             ? currentName
             : previous.recruiter_name,
+
         team_leader_id:
           currentRole === "Team Leader"
             ? currentUser.id
             : previous.team_leader_id,
+
         team_leader_name:
           currentRole === "Team Leader"
             ? currentName
             : previous.team_leader_name,
+
+        unit_manager_id:
+          currentRole === "Unit Manager"
+            ? currentUser.id
+            : previous.unit_manager_id,
+
+        unit_manager_name:
+          currentRole === "Unit Manager"
+            ? currentName
+            : previous.unit_manager_name,
       }));
 
       const [
@@ -178,6 +198,12 @@ export default function SuccessfulHires() {
             (account) => account.member_role === "Team Leader"
           )
         );
+
+        setUnitManagers(
+          accounts.filter(
+            (account) => account.member_role === "Unit Manager"
+          )
+        );
       }
 
       if (offerResult.error) {
@@ -209,14 +235,17 @@ export default function SuccessfulHires() {
     setForm((previous) => ({
       ...previous,
       offer_name: offerName,
+
       recruiter_commission: selectedOffer
         ? String(selectedOffer.recruiter_commission ?? 0)
         : "0",
+
       team_leader_commission: selectedOffer
         ? String(selectedOffer.team_leader_commission ?? 0)
         : "0",
-      founder_commission: selectedOffer
-        ? String(selectedOffer.founder_commission ?? 0)
+
+      unit_manager_commission: selectedOffer
+        ? String(selectedOffer.unit_manager_commission ?? 0)
         : "0",
     }));
   }
@@ -249,21 +278,15 @@ export default function SuccessfulHires() {
       return;
     }
 
-    if (!form.founder_name.trim()) {
-      setError("Founder name is missing.");
-      setSaving(false);
-      return;
-    }
-
     const recruiterCommission = Number(form.recruiter_commission);
-    const teamLeaderCommission = Number(form.team_leader_commission);
-    const founderCommission = Number(form.founder_commission);
+    const leaderCommission = Number(form.team_leader_commission);
+    const unitCommission = Number(form.unit_manager_commission);
 
     if (
       [
         recruiterCommission,
-        teamLeaderCommission,
-        founderCommission,
+        leaderCommission,
+        unitCommission,
       ].some((value) => !Number.isFinite(value) || value < 0)
     ) {
       setError("Commission amounts must be valid non-negative numbers.");
@@ -280,8 +303,6 @@ export default function SuccessfulHires() {
       return;
     }
 
-    const currentUser = authData.user;
-
     const recruiter = recruiters.find(
       (item) => item.member_id === form.recruiter_id
     );
@@ -290,35 +311,31 @@ export default function SuccessfulHires() {
       (item) => item.member_id === form.team_leader_id
     ) || null;
 
+    const unitManager = unitManagers.find(
+      (item) => item.member_id === form.unit_manager_id
+    ) || null;
+
     if (!recruiter) {
       setError("Please select a Recruiter account.");
       setSaving(false);
       return;
     }
 
-    if (teamLeaderCommission > 0 && !teamLeader) {
+    if (leaderCommission > 0 && !teamLeader) {
       setError(
-        "A Team Leader is required when the Team Leader commission is greater than zero."
+        "A Team Leader is required when the Leader's Commission is greater than zero."
       );
       setSaving(false);
       return;
     }
 
-    const { data: founderData, error: founderError } = await supabase
-      .from("user_roles")
-      .select("id")
-      .eq("role", "CEO")
-      .limit(1)
-      .maybeSingle();
-
-    if (founderError || !founderData?.id) {
-      setError("Could not identify the CEO account for Founder commission.");
+    if (unitCommission > 0 && !unitManager) {
+      setError(
+        "A Unit Manager is required when the Unit's Commission is greater than zero."
+      );
       setSaving(false);
       return;
     }
-
-    const founderId = founderData.id;
-    const founderName = form.founder_name.trim();
 
     const hirePayload = {
       candidate_id: candidate.id,
@@ -326,13 +343,20 @@ export default function SuccessfulHires() {
       offer_name: form.offer_name,
       company_name: form.offer_name,
       job_title: form.job_title.trim() || null,
+
       recruiter_id: recruiter.member_id,
       recruiter_name: recruiter.member_name,
+
       team_leader_id: teamLeader ? teamLeader.member_id : null,
       team_leader_name: teamLeader ? teamLeader.member_name : null,
+
+      unit_manager_id: unitManager ? unitManager.member_id : null,
+      unit_manager_name: unitManager ? unitManager.member_name : null,
+
       recruiter_commission: recruiterCommission,
-      team_leader_commission: teamLeaderCommission,
-      founder_commission: founderCommission,
+      team_leader_commission: leaderCommission,
+      unit_manager_commission: unitCommission,
+
       hiring_date: form.hiring_date,
     };
 
@@ -367,19 +391,21 @@ export default function SuccessfulHires() {
         user_id: teamLeader.member_id,
         user_name: teamLeader.member_name,
         user_role: "Team Leader",
-        amount: teamLeaderCommission,
+        amount: leaderCommission,
         status: "Pending",
       });
     }
 
-    commissionRows.push({
-      successful_hire_id: hire.id,
-      user_id: founderId,
-      user_name: founderName,
-      user_role: "CEO",
-      amount: founderCommission,
-      status: "Pending",
-    });
+    if (unitManager) {
+      commissionRows.push({
+        successful_hire_id: hire.id,
+        user_id: unitManager.member_id,
+        user_name: unitManager.member_name,
+        user_role: "Unit Manager",
+        amount: unitCommission,
+        status: "Pending",
+      });
+    }
 
     const { error: commissionError } = await supabase
       .from("commissions")
@@ -400,7 +426,6 @@ export default function SuccessfulHires() {
     setForm({
       ...initialForm,
       hiring_date: new Date().toISOString().split("T")[0],
-      founder_name: founderName,
     });
 
     await loadPage();
@@ -512,8 +537,6 @@ export default function SuccessfulHires() {
     );
   }
 
-  const canChooseRecruiter = role === "CEO";
-
   return (
     <main style={styles.page}>
       <div style={styles.glowOne}></div>
@@ -547,7 +570,6 @@ export default function SuccessfulHires() {
           </div>
         )}
 
-        {/* CEO ONLY: ADD SUCCESSFUL HIRE FORM */}
         {isCEO && (
           <section style={cardStyle}>
             <div style={styles.sectionHeader}>
@@ -651,7 +673,9 @@ export default function SuccessfulHires() {
                   ))}
                 </select>
 
-                <label style={labelStyle}>Recruiter Commission (EGP)</label>
+                <label style={labelStyle}>
+                  Recruiter's Commission (EGP)
+                </label>
                 <input
                   required
                   type="number"
@@ -696,7 +720,9 @@ export default function SuccessfulHires() {
                   ))}
                 </select>
 
-                <label style={labelStyle}>Team Leader Commission (EGP)</label>
+                <label style={labelStyle}>
+                  Leader's Commission (EGP)
+                </label>
                 <input
                   required
                   type="number"
@@ -710,28 +736,48 @@ export default function SuccessfulHires() {
               </div>
 
               <div style={sectionStyle}>
-                <h3 style={styles.subHeading}>👑 CEO / Founder</h3>
+                <h3 style={styles.subHeading}>👑 Unit Manager</h3>
 
-                <label style={labelStyle}>Founder Name</label>
-                <input
-                  required
+                <label style={labelStyle}>Unit Manager Name</label>
+                <select
                   style={inputStyle}
-                  value={form.founder_name}
-                  onChange={(e) =>
-                    updateForm("founder_name", e.target.value)
-                  }
-                  placeholder="Founder name"
-                />
+                  value={form.unit_manager_id}
+                  onChange={(e) => {
+                    const selected = unitManagers.find(
+                      (item) => item.member_id === e.target.value
+                    );
 
-                <label style={labelStyle}>Founder Commission (EGP)</label>
+                    setForm((previous) => ({
+                      ...previous,
+                      unit_manager_id: e.target.value,
+                      unit_manager_name: selected
+                        ? selected.member_name
+                        : "",
+                    }));
+                  }}
+                >
+                  <option value="">No Unit Manager</option>
+                  {unitManagers.map((manager) => (
+                    <option
+                      key={manager.member_id}
+                      value={manager.member_id}
+                    >
+                      {manager.member_name}
+                    </option>
+                  ))}
+                </select>
+
+                <label style={labelStyle}>
+                  Unit's Commission (EGP)
+                </label>
                 <input
                   required
                   type="number"
                   min="0"
                   style={inputStyle}
-                  value={form.founder_commission}
+                  value={form.unit_manager_commission}
                   onChange={(e) =>
-                    updateForm("founder_commission", e.target.value)
+                    updateForm("unit_manager_commission", e.target.value)
                   }
                 />
               </div>
@@ -751,7 +797,6 @@ export default function SuccessfulHires() {
           </section>
         )}
 
-        {/* ALL AUTHORIZED ROLES: VIEW SUCCESSFUL HIRES */}
         <section style={cardStyle}>
           <div style={styles.sectionHeader}>
             <div>
@@ -775,8 +820,11 @@ export default function SuccessfulHires() {
                     <th>Candidate</th>
                     <th>Offer Name</th>
                     <th>Recruiter</th>
+                    <th>Recruiter's Commission</th>
                     <th>Team Leader</th>
-                    <th>Founder Commission</th>
+                    <th>Leader's Commission</th>
+                    <th>Unit Manager</th>
+                    <th>Unit's Commission</th>
                     <th>Date</th>
                     {isCEO && <th>Action</th>}
                   </tr>
@@ -788,12 +836,29 @@ export default function SuccessfulHires() {
                       <td style={styles.nameCell}>
                         {hire.candidate_name}
                       </td>
-                      <td>{hire.offer_name || hire.company_name || "—"}</td>
-                      <td>{hire.recruiter_name}</td>
-                      <td>{hire.team_leader_name || "—"}</td>
-                      <td style={styles.moneyCell}>
-                        {hire.founder_commission} EGP
+
+                      <td>
+                        {hire.offer_name || hire.company_name || "—"}
                       </td>
+
+                      <td>{hire.recruiter_name || "—"}</td>
+
+                      <td style={styles.moneyCell}>
+                        {hire.recruiter_commission ?? 0} EGP
+                      </td>
+
+                      <td>{hire.team_leader_name || "—"}</td>
+
+                      <td style={styles.moneyCell}>
+                        {hire.team_leader_commission ?? 0} EGP
+                      </td>
+
+                      <td>{hire.unit_manager_name || "—"}</td>
+
+                      <td style={styles.moneyCell}>
+                        {hire.unit_manager_commission ?? 0} EGP
+                      </td>
+
                       <td>{hire.hiring_date}</td>
 
                       {isCEO && (
@@ -1027,7 +1092,7 @@ const styles = {
 
   table: {
     width: "100%",
-    minWidth: "850px",
+    minWidth: "1250px",
     borderCollapse: "collapse",
     textAlign: "left",
     fontSize: "13px",
